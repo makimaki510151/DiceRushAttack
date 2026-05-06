@@ -122,8 +122,15 @@ export class DiceStage3D {
   }
 
   resize() {
-    const w = this.canvas.clientWidth || window.innerWidth;
-    const h = this.canvas.clientHeight || window.innerHeight;
+    const parent = this.canvas.parentElement;
+    const w =
+      parent?.clientWidth ||
+      this.canvas.clientWidth ||
+      window.innerWidth;
+    const h =
+      parent?.clientHeight ||
+      this.canvas.clientHeight ||
+      window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;

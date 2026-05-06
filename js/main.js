@@ -15,6 +15,9 @@ let postVictoryPhase = null;
 
 let busy = false;
 
+/** 敵手前で立ち止まる位置（px）。「進む」でこの分だけ寄り道してから戦闘へ */
+const APPROACH_PX = 170;
+
 const $ = (id) => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`#${id} not found`);
@@ -43,20 +46,12 @@ function buildDungeonEntities() {
     wrap.style.left = `${baseX + i * NODE_SPACING}px`;
     const label = document.createElement("span");
     label.className = "dungeon-node-label";
-    if (node.type === "chest") {
-      const s = document.createElement("div");
-      s.className = "sprite sprite--chest";
-      s.title = "宝箱";
-      wrap.appendChild(s);
-      label.textContent = `宝箱 ${i + 1}`;
-    } else {
-      const s = document.createElement("div");
-      s.className = "sprite sprite--enemy-marker";
-      const e = getEnemy(node.enemyId);
-      s.title = e.name;
-      wrap.appendChild(s);
-      label.textContent = e.name;
-    }
+    const s = document.createElement("div");
+    s.className = "sprite sprite--enemy-marker";
+    const e = getEnemy(node.enemyId);
+    s.title = e.name;
+    wrap.appendChild(s);
+    label.textContent = e.name;
     wrap.appendChild(label);
     host.appendChild(wrap);
   });
@@ -64,11 +59,44 @@ function buildDungeonEntities() {
   layer.style.width = `${state.layoutPxWidth()}px`;
 }
 
-function syncDungeonScroll() {
-  const focus = 200 + state.nodeIndex * NODE_SPACING;
+function syncDungeonScroll(beforeEncounter = APPROACH_PX) {
+  const layer = $("dungeon-layer");
+  layer.style.transition = "none";
+  const focus = 200 + state.nodeIndex * NODE_SPACING - beforeEncounter;
   const vw = window.innerWidth;
   const offset = Math.max(0, focus - vw * 0.32);
-  $("dungeon-layer").style.transform = `translateX(${-offset}px)`;
+  layer.style.transform = `translateX(${-offset}px)`;
+  requestAnimationFrame(() => {
+    layer.style.removeProperty("transition");
+  });
+}
+
+/**
+ * 洞窟の奥へスクロールしながら自キャラが進む演出のあと、戦闘へ
+ * @param {() => void} onDone
+ */
+function animateWalkToEncounter(onDone) {
+  const layer = $("dungeon-layer");
+  const player = $("player-sprite");
+  const vw = window.innerWidth;
+  const i = state.nodeIndex;
+  const focusNear = 200 + i * NODE_SPACING;
+  const focusFar = focusNear - APPROACH_PX;
+  const offFar = Math.max(0, focusFar - vw * 0.32);
+  const offNear = Math.max(0, focusNear - vw * 0.32);
+  layer.style.transition = "none";
+  layer.style.transform = `translateX(${-offFar}px)`;
+  player.classList.add("sprite--walk");
+  requestAnimationFrame(() => {
+    layer.style.transition =
+      "transform 0.78s cubic-bezier(0.25, 0.1, 0.25, 1)";
+    layer.style.transform = `translateX(${-offNear}px)`;
+    window.setTimeout(() => {
+      player.classList.remove("sprite--walk");
+      layer.style.removeProperty("transition");
+      onDone();
+    }, 800);
+  });
 }
 
 function enterDungeonView() {
@@ -144,54 +172,58 @@ function openInitialSkillChoice() {
   showScreen("screen-choice");
 }
 
+function setChestLidOpen(open) {
+  const v = document.querySelector(".chest-visual");
+  if (v) v.classList.toggle("chest-visual--open", open);
+}
+
 function openPostVictoryDice() {
   postVictoryPhase = "post_dice";
-  $("choice-title").textContent = "勝利！ 新しいダイスを1つ選ぶ";
-  $("choice-desc").textContent = "3択から1つ。以降の戦いでも振れます。";
-  const exclude = new Set(state.diceIds);
-  const opts = pickRandomDiceOptions(state.rng, 3, exclude);
-  renderChoiceCards($("choice-cards"), opts, (id) => {
-    state.diceIds.push(id);
+  state.rollChestOffer("dice");
+  const offer = state.chestOffer;
+  if (!offer) {
+    postVictoryPhase = null;
+    enterDungeonView();
+    return;
+  }
+  $("chest-title").textContent = "戦利品の宝箱";
+  $("chest-sub").textContent =
+    "戦闘勝利！ 現れた宝箱からダイスを1つ選んで受け取ろう（候補は毎回ランダム）。";
+  setChestLidOpen(false);
+  renderChoiceCards($("chest-cards"), offer.options, (id) => {
+    state.applyChestPick(id);
     openPostVictorySkill();
   });
-  showScreen("screen-choice");
+  $("screen-chest").classList.add("chest-screen--reward");
+  showScreen("screen-chest");
+  requestAnimationFrame(() => setChestLidOpen(true));
 }
 
 function openPostVictorySkill() {
   postVictoryPhase = "post_skill";
-  $("choice-title").textContent = "パッシブをもう1つ選ぶ";
-  $("choice-desc").textContent = "既存と重ねがけされます（優先度順に処理）。";
-  const exclude = new Set(state.skillIds);
-  const opts = pickRandomSkillOptions(state.rng, 3, exclude);
-  renderChoiceCards($("choice-cards"), opts, (id) => {
-    state.skillIds.push(id);
-    state.needsPostVictoryPicks = false;
-    postVictoryPhase = null;
-    enterDungeonView();
-  });
-  showScreen("screen-choice");
-}
-
-function openChestScreen() {
-  busy = true;
-  refreshAdvanceButton();
-  state.rollChestOffer();
+  state.rollChestOffer("skill");
   const offer = state.chestOffer;
   if (!offer) {
-    busy = false;
-    refreshAdvanceButton();
+    state.needsPostVictoryPicks = false;
+    postVictoryPhase = null;
+    $("screen-chest").classList.remove("chest-screen--reward");
+    enterDungeonView();
     return;
   }
+  $("chest-title").textContent = "宝箱にまだ光が…";
   $("chest-sub").textContent =
-    offer.kind === "dice"
-      ? "今回はダイスの宝箱。中身は毎回ランダムです。"
-      : "今回はスキルの宝箱。中身は毎回ランダムです。";
+    "続けてパッシブスキルを1つ選べる。組み合わせが深まる。";
+  setChestLidOpen(false);
   renderChoiceCards($("chest-cards"), offer.options, (id) => {
     state.applyChestPick(id);
-    busy = false;
+    state.needsPostVictoryPicks = false;
+    postVictoryPhase = null;
+    $("screen-chest").classList.remove("chest-screen--reward");
+    setChestLidOpen(false);
     enterDungeonView();
   });
   showScreen("screen-chest");
+  requestAnimationFrame(() => setChestLidOpen(true));
 }
 
 function runBattle() {
@@ -207,6 +239,8 @@ function runBattle() {
     alert("ダイスがありません。");
     return;
   }
+  const foe = getEnemy(node.enemyId);
+  $("dice3d-enemy-tag").textContent = foe.name;
   showScreen("screen-dice3d");
   if (!diceStage) {
     diceStage = new DiceStage3D($("canvas-dice3d"));
@@ -300,11 +334,9 @@ function onAdvance() {
   if (busy || postVictoryPhase) return;
   const node = state.currentNode();
   if (!node) return;
-  if (node.type === "chest") {
-    openChestScreen();
-  } else {
-    runBattle();
-  }
+  busy = true;
+  refreshAdvanceButton();
+  animateWalkToEncounter(() => runBattle());
 }
 
 function resetGame() {
@@ -326,7 +358,7 @@ function init() {
   $("btn-retry").addEventListener("click", resetGame);
   window.addEventListener("resize", () => {
     if ($("screen-dungeon").classList.contains("screen--active")) {
-      syncDungeonScroll();
+      syncDungeonScroll(APPROACH_PX);
     }
   });
 }

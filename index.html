@@ -31,7 +31,9 @@
           <div class="dungeon-floor"></div>
           <div id="dungeon-entities" class="dungeon-entities"></div>
         </div>
-        <div id="player-sprite" class="sprite sprite--player" aria-hidden="true"></div>
+        <div id="player-sprite" class="sprite sprite--player" aria-hidden="true">
+          <span class="sprite-label">YOU</span>
+        </div>
       </div>
       <div id="dungeon-hud" class="hud">
         <div class="hud-row">
@@ -43,9 +45,22 @@
       </div>
     </section>
 
-    <!-- 3Dダイス全画面 -->
+    <!-- 3Dダイス：上段ダイス／下段で自キャラ・敵の対峙 -->
     <section id="screen-dice3d" class="screen screen--dice3d" aria-label="ダイス演出">
-      <canvas id="canvas-dice3d"></canvas>
+      <div class="dice3d-stage">
+        <canvas id="canvas-dice3d"></canvas>
+      </div>
+      <div class="dice3d-combat" aria-hidden="true">
+        <div class="dice3d-combat-labels">
+          <span class="dice3d-tag dice3d-tag--player">冒険者</span>
+          <span id="dice3d-enemy-tag" class="dice3d-tag dice3d-tag--enemy"></span>
+        </div>
+        <div class="dice3d-actors">
+          <div class="dice3d-actor dice3d-actor--player" title="冒険者"></div>
+          <div class="dice3d-vs">VS</div>
+          <div class="dice3d-actor dice3d-actor--enemy" title="敵"></div>
+        </div>
+      </div>
       <p id="dice3d-hint" class="dice3d-hint">ダイスが止まるまで…</p>
     </section>
 
@@ -75,8 +90,13 @@
     <!-- 宝箱 -->
     <section id="screen-chest" class="screen" aria-label="宝箱">
       <div class="chest-panel">
-        <h2 class="chest-title">宝箱を発見！</h2>
-        <p id="chest-sub" class="chest-sub">中から1つ選んで手に入れよう（中身はランダム）</p>
+        <div class="chest-visual" aria-hidden="true">
+          <div class="chest-visual-base"></div>
+          <div class="chest-visual-lid"></div>
+          <div class="chest-visual-glow"></div>
+        </div>
+        <h2 id="chest-title" class="chest-title">宝箱</h2>
+        <p id="chest-sub" class="chest-sub"></p>
         <div id="chest-cards" class="choice-cards"></div>
       </div>
     </section>

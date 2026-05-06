@@ -63,11 +63,15 @@ export class GameState {
     return DUNGEON_LAYOUT.length * NODE_SPACING + 400;
   }
 
-  rollChestOffer() {
-    const kind = this.rng.int(2) === 0 ? "dice" : "skill";
+  /**
+   * @param {'dice' | 'skill'} [kind] 省略時はダイス／スキルをランダム
+   */
+  rollChestOffer(kind) {
+    const pickKind =
+      kind ?? (this.rng.int(2) === 0 ? "dice" : "skill");
     const excludeDice = new Set(this.diceIds);
     const excludeSkills = new Set(this.skillIds);
-    if (kind === "dice") {
+    if (pickKind === "dice") {
       const opts = pickRandomDiceOptions(this.rng, 3, excludeDice);
       this.chestOffer = {
         kind: "dice",
@@ -95,7 +99,6 @@ export class GameState {
     if (this.chestOffer.kind === "dice") this.diceIds.push(id);
     else this.skillIds.push(id);
     this.chestOffer = null;
-    this.nodeIndex += 1;
   }
 
   startBattle(enemyId) {

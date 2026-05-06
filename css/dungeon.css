@@ -19,7 +19,7 @@
   display: flex;
   align-items: flex-end;
   will-change: transform;
-  transition: transform 0.05s linear;
+  transition: transform 0.75s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .dungeon-cave {
@@ -97,25 +97,46 @@
   bottom: 22%;
   background: linear-gradient(180deg, #5a9ae8, #2a5a98);
   border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
   z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.75s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.sprite-label {
+  position: absolute;
+  bottom: -1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #cfe6ff;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.sprite--walk {
+  animation: player-walk-bob 0.38s ease-in-out infinite alternate;
+}
+
+@keyframes player-walk-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
 }
 
 .sprite--enemy-marker {
   width: 52px;
   height: 60px;
+  border-radius: 6px;
   background: linear-gradient(180deg, #e85a6a, #882030);
   border: 2px solid rgba(0, 0, 0, 0.35);
-}
-
-.sprite--chest {
-  width: 44px;
-  height: 40px;
-  background: linear-gradient(180deg, #e8b84a, #8a6020);
-  border: 2px solid #4a3010;
-}
-
-.sprite--chest-open {
-  filter: brightness(1.15) saturate(0.85);
 }
 
 .hud {

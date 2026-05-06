@@ -52,7 +52,17 @@ body {
 }
 
 .screen--dice3d.screen--active {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.dice3d-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  width: 100%;
 }
 
 #canvas-dice3d {
@@ -61,15 +71,78 @@ body {
   height: 100%;
 }
 
+.dice3d-combat {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 0.5rem 1rem 0.75rem;
+  background: linear-gradient(180deg, transparent, rgba(6, 8, 12, 0.92));
+  border-top: 1px solid rgba(232, 184, 74, 0.2);
+}
+
+.dice3d-combat-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 520px;
+  margin: 0 auto 0.35rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.dice3d-tag--player {
+  color: #8ec5ff;
+}
+
+.dice3d-tag--enemy {
+  color: #ff8e8e;
+  font-weight: 600;
+}
+
+.dice3d-actors {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.25rem;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 88px;
+}
+
+.dice3d-actor {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dice3d-actor--player {
+  background: linear-gradient(180deg, #5a9ae8, #2a5a98);
+}
+
+.dice3d-actor--enemy {
+  background: linear-gradient(180deg, #e85a6a, #681828);
+}
+
+.dice3d-vs {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  padding-bottom: 1.1rem;
+  text-shadow: 0 0 12px rgba(232, 184, 74, 0.35);
+}
+
 .dice3d-hint {
   position: absolute;
-  bottom: 12%;
+  top: 8%;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--muted);
   pointer-events: none;
+  z-index: 2;
 }
 
 .hidden {
