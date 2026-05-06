@@ -5,13 +5,16 @@
   inset: 0;
   z-index: 4;
   display: flex;
+  flex-direction: column;
   align-items: stretch;
-  justify-content: center;
-  padding: 0.5rem 0.75rem 4.5rem;
+  justify-content: flex-end;
+  padding: 0.5rem 0.75rem 5.25rem;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease;
-  background: radial-gradient(ellipse 90% 70% at 50% 55%, #1a1522 0%, #07060a 78%);
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 45%, rgba(90, 72, 110, 0.35) 0%, transparent 55%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, #2a2535 0%, #121018 55%, #0a0a10 100%);
 }
 
 .cross-section--visible {
@@ -21,10 +24,13 @@
 .cross-section__inner {
   width: 100%;
   max-width: 720px;
+  margin: 0 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 0;
+  min-height: 240px;
+  min-height: min(48vh, 320px);
 }
 
 .cross-section__caption {
@@ -37,20 +43,24 @@
 
 .cross-section__track {
   position: relative;
-  height: min(52vh, 340px);
+  flex-shrink: 0;
+  height: max(220px, min(52vh, 360px));
   border-radius: 12px;
   overflow: hidden;
-  border: 2px solid rgba(232, 184, 74, 0.18);
+  border: 2px solid rgba(232, 184, 74, 0.28);
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
-    0 16px 40px rgba(0, 0, 0, 0.55);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 16px 40px rgba(0, 0, 0, 0.45);
+  isolation: isolate;
+  background: #1e1a28;
 }
 
 .cross-section__sky {
   position: absolute;
   inset: 0 0 auto 0;
   height: 18%;
-  background: linear-gradient(180deg, #0b0d12 0%, #15101c 100%);
+  z-index: 0;
+  background: linear-gradient(180deg, #1a1e2a 0%, #252030 100%);
 }
 
 .cross-section__ceiling-rock {
@@ -59,7 +69,8 @@
   right: 0;
   top: 16%;
   height: 14%;
-  background: linear-gradient(180deg, #3a3448 0%, #252030 55%, #1a1620 100%);
+  z-index: 1;
+  background: linear-gradient(180deg, #4d4660 0%, #353044 55%, #252030 100%);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -93,6 +104,7 @@
   right: -5%;
   top: 26%;
   height: 28%;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
@@ -151,7 +163,7 @@
   height: 0;
   border-left: solid 10px transparent;
   border-right: solid 10px transparent;
-  border-top: solid 52px #4a425c;
+  border-top: solid 52px #8a82a0;
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.5));
   opacity: 0.95;
 }
@@ -184,13 +196,15 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 30%;
-  bottom: 22%;
+  top: 28%;
+  bottom: 24%;
+  z-index: 2;
+  pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(12, 10, 18, 0.2) 0%,
-    rgba(8, 8, 14, 0.75) 45%,
-    rgba(6, 6, 10, 0.9) 100%
+    rgba(40, 36, 52, 0.15) 0%,
+    rgba(30, 28, 42, 0.35) 50%,
+    rgba(22, 20, 32, 0.5) 100%
   );
 }
 
@@ -200,8 +214,9 @@
   right: 0;
   bottom: 0;
   height: 24%;
+  z-index: 2;
   overflow: hidden;
-  background: #2a2835;
+  background: #3a3848;
 }
 
 .cross-section__floor-bump {
@@ -210,6 +225,7 @@
   right: -8%;
   bottom: 0;
   top: 0;
+  z-index: 0;
   background:
     linear-gradient(180deg, rgba(90, 88, 102, 0.35) 0%, transparent 40%),
     repeating-linear-gradient(
@@ -259,14 +275,15 @@
   background: linear-gradient(180deg, #6aaef0, #2a6ab0);
   border: 2px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
-  z-index: 2;
+  z-index: 4;
 }
 
-/* 断面表示中は背面のマップを薄く */
+/* 断面表示中は背面のマップを薄く（真っ黒にしない） */
 .dungeon-viewport--tunnel .dungeon-layer,
 .dungeon-viewport--tunnel #player-sprite {
-  opacity: 0.22;
-  transition: opacity 0.2s ease;
+  opacity: 0.38;
+  filter: brightness(0.75);
+  transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
 /* 遭遇：ダイスを振るまで */

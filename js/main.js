@@ -123,7 +123,10 @@ function animateWalkToEncounter(onDone) {
 
 function showEncounterPanel() {
   const node = state.currentNode();
-  if (!node || node.type !== "enemy") return;
+  if (!node || node.type !== "enemy") {
+    refreshAdvanceButton();
+    return;
+  }
   encounterActive = true;
   const foe = getEnemy(node.enemyId);
   $("encounter-enemy-line").textContent = `「${foe.name}」が道をふさぐ！`;
@@ -137,6 +140,7 @@ function hideEncounterPanel() {
 }
 
 function enterDungeonView() {
+  busy = false;
   encounterActive = false;
   hideEncounterPanel();
   setCrossSectionVisible(false);
@@ -418,6 +422,7 @@ function init() {
       syncDungeonScroll(APPROACH_PX);
     }
   });
+  refreshAdvanceButton();
 }
 
 init();
