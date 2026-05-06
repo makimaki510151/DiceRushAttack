@@ -15,6 +15,9 @@ let postVictoryPhase = null;
 
 let busy = false;
 
+/** 遭遇直後〜「ダイスを振る」まで */
+let encounterActive = false;
+
 /** 敵手前で立ち止まる位置（px）。「進む」でこの分だけ寄り道してから戦闘へ */
 const APPROACH_PX = 170;
 
@@ -59,6 +62,22 @@ function buildDungeonEntities() {
   layer.style.width = `${state.layoutPxWidth()}px`;
 }
 
+/**
+ * @param {boolean} visible
+ * @param {boolean} [scrolling]
+ */
+function setCrossSectionVisible(visible, scrolling = false) {
+  const cs = $("dungeon-cross-section");
+  const track = cs.querySelector(".cross-section__track");
+  const vp = $("dungeon-viewport");
+  cs.classList.toggle("cross-section--visible", visible);
+  vp.classList.toggle("dungeon-viewport--tunnel", visible);
+  if (track) {
+    if (!visible) track.classList.remove("cross-section__track--scrolling");
+    else track.classList.toggle("cross-section__track--scrolling", scrolling);
+  }
+}
+
 function syncDungeonScroll(beforeEncounter = APPROACH_PX) {
   const layer = $("dungeon-layer");
   layer.style.transition = "none";
@@ -76,6 +95,7 @@ function syncDungeonScroll(beforeEncounter = APPROACH_PX) {
  * @param {() => void} onDone
  */
 function animateWalkToEncounter(onDone) {
+  setCrossSectionVisible(true, true);
   const layer = $("dungeon-layer");
   const player = $("player-sprite");
   const vw = window.innerWidth;
@@ -94,12 +114,32 @@ function animateWalkToEncounter(onDone) {
     window.setTimeout(() => {
       player.classList.remove("sprite--walk");
       layer.style.removeProperty("transition");
+      setCrossSectionVisible(false);
+      busy = false;
       onDone();
     }, 800);
   });
 }
 
+function showEncounterPanel() {
+  const node = state.currentNode();
+  if (!node || node.type !== "enemy") return;
+  encounterActive = true;
+  const foe = getEnemy(node.enemyId);
+  $("encounter-enemy-line").textContent = `「${foe.name}」が道をふさぐ！`;
+  $("encounter-panel").classList.remove("hidden");
+  $("btn-roll-dice").disabled = false;
+  refreshAdvanceButton();
+}
+
+function hideEncounterPanel() {
+  $("encounter-panel").classList.add("hidden");
+}
+
 function enterDungeonView() {
+  encounterActive = false;
+  hideEncounterPanel();
+  setCrossSectionVisible(false);
   showScreen("screen-dungeon");
   buildDungeonEntities();
   syncDungeonScroll();
@@ -113,6 +153,7 @@ function refreshAdvanceButton() {
   const can =
     !busy &&
     !postVictoryPhase &&
+    !encounterActive &&
     state.initialDicePicksLeft === 0 &&
     !!node &&
     !state.victory;
@@ -230,11 +271,15 @@ function runBattle() {
   const node = state.currentNode();
   if (!node || node.type !== "enemy") return;
   busy = true;
+  encounterActive = false;
   refreshAdvanceButton();
   state.startBattle(node.enemyId);
   const { defs, initialRolls } = state.prepare3dRoll();
   if (!defs.length) {
     busy = false;
+    encounterActive = true;
+    $("encounter-panel").classList.remove("hidden");
+    $("btn-roll-dice").disabled = false;
     refreshAdvanceButton();
     alert("ダイスがありません。");
     return;
@@ -331,12 +376,20 @@ function onBattleContinue() {
 }
 
 function onAdvance() {
-  if (busy || postVictoryPhase) return;
+  if (busy || postVictoryPhase || encounterActive) return;
   const node = state.currentNode();
   if (!node) return;
   busy = true;
   refreshAdvanceButton();
-  animateWalkToEncounter(() => runBattle());
+  animateWalkToEncounter(() => showEncounterPanel());
+}
+
+function onRollDice() {
+  if (!encounterActive || busy) return;
+  encounterActive = false;
+  hideEncounterPanel();
+  $("btn-roll-dice").disabled = true;
+  runBattle();
 }
 
 function resetGame() {
@@ -344,6 +397,9 @@ function resetGame() {
   state = new GameState();
   postVictoryPhase = null;
   busy = false;
+  encounterActive = false;
+  hideEncounterPanel();
+  setCrossSectionVisible(false);
   showScreen("screen-title");
   refreshAdvanceButton();
 }
@@ -354,6 +410,7 @@ function init() {
     openInitialDiceChoice();
   });
   $("btn-advance").addEventListener("click", onAdvance);
+  $("btn-roll-dice").addEventListener("click", onRollDice);
   $("btn-battle-continue").addEventListener("click", onBattleContinue);
   $("btn-retry").addEventListener("click", resetGame);
   window.addEventListener("resize", () => {

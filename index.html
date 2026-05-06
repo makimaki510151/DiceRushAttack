@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/title.css" />
   <link rel="stylesheet" href="css/dungeon.css" />
+  <link rel="stylesheet" href="css/cross-section.css" />
   <link rel="stylesheet" href="css/battle.css" />
   <link rel="stylesheet" href="css/components.css" />
 </head>
@@ -33,6 +34,40 @@
         </div>
         <div id="player-sprite" class="sprite sprite--player" aria-hidden="true">
           <span class="sprite-label">YOU</span>
+        </div>
+        <!-- 進行時：洞窟の断面（横から見た通路） -->
+        <div
+          id="dungeon-cross-section"
+          class="cross-section"
+          aria-hidden="true"
+        >
+          <div class="cross-section__inner">
+            <p class="cross-section__caption">通路の断面 — 奥へ進んでいる</p>
+            <div class="cross-section__track">
+              <div class="cross-section__sky"></div>
+              <div class="cross-section__ceiling-rock"></div>
+              <div class="cross-section__stalactites" aria-hidden="true">
+                <i class="stal"></i><i class="stal stal--s2"></i><i class="stal stal--s3"></i
+                ><i class="stal stal--s4"></i><i class="stal"></i><i class="stal stal--s2"></i
+                ><i class="stal stal--s3"></i><i class="stal stal--s4"></i><i class="stal"></i
+                ><i class="stal stal--s2"></i><i class="stal stal--s3"></i><i class="stal stal--s4"></i
+                ><i class="stal"></i><i class="stal stal--s2"></i><i class="stal stal--s3"></i
+                ><i class="stal stal--s4"></i><i class="stal"></i><i class="stal stal--s2"></i>
+              </div>
+              <div class="cross-section__void"></div>
+              <div class="cross-section__floor">
+                <div class="cross-section__floor-bump"></div>
+              </div>
+              <div class="cross-section__walker" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div id="encounter-panel" class="encounter-panel hidden" aria-live="polite">
+          <p id="encounter-enemy-line" class="encounter-panel__line"></p>
+          <p class="encounter-panel__hint">タップしてダイスを投げ、一撃のダメージを決めよう。</p>
+          <button id="btn-roll-dice" type="button" class="btn btn--primary btn--roll">
+            ダイスを振る！
+          </button>
         </div>
       </div>
       <div id="dungeon-hud" class="hud">
