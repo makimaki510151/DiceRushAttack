@@ -10,15 +10,17 @@
   justify-content: flex-end;
   padding: 0.5rem 0.75rem 5.25rem;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.2s ease, visibility 0.2s;
   background:
-    radial-gradient(ellipse 85% 65% at 50% 45%, rgba(90, 72, 110, 0.35) 0%, transparent 55%),
-    radial-gradient(ellipse 100% 80% at 50% 100%, #2a2535 0%, #121018 55%, #0a0a10 100%);
+    radial-gradient(ellipse 85% 65% at 50% 45%, rgba(120, 100, 150, 0.4) 0%, transparent 55%),
+    linear-gradient(180deg, #2d2838 0%, #1a1624 45%, #12101a 100%);
 }
 
 .cross-section--visible {
   opacity: 1;
+  visibility: visible;
 }
 
 .cross-section__inner {

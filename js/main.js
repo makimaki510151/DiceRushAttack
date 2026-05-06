@@ -164,6 +164,31 @@ function refreshAdvanceButton() {
   btn.disabled = !can;
 }
 
+/**
+ * @param {number[]} faces
+ */
+function renderFaceStrip(faces) {
+  const wrap = document.createElement("div");
+  wrap.className = "dice-face-strip";
+  const label = document.createElement("div");
+  label.className = "dice-face-strip-label";
+  label.textContent = "6面の出目（振ったときに出る数）";
+  wrap.appendChild(label);
+  const row = document.createElement("div");
+  row.className = "dice-face-strip-row";
+  faces.forEach((n, idx) => {
+    const cell = document.createElement("span");
+    cell.className = "dice-face-cell";
+    cell.textContent = String(n);
+    cell.title = `面${idx + 1}：${n}`;
+    if (n >= 5) cell.classList.add("dice-face-cell--high");
+    else if (n <= 2) cell.classList.add("dice-face-cell--low");
+    row.appendChild(cell);
+  });
+  wrap.appendChild(row);
+  return wrap;
+}
+
 function renderChoiceCards(container, options, onPick) {
   container.innerHTML = "";
   for (const o of options) {
@@ -176,9 +201,10 @@ function renderChoiceCards(container, options, onPick) {
     card.appendChild(name);
     const body = document.createElement("div");
     body.className = "choice-card-body";
-    if (o.faces) {
-      body.textContent = `面: [${o.faces.join(", ")}]`;
+    if (o.faces && Array.isArray(o.faces)) {
+      body.appendChild(renderFaceStrip(o.faces));
     } else if (o.description) {
+      body.classList.add("choice-card-body--skill");
       body.textContent = o.description;
     }
     card.appendChild(body);
@@ -321,6 +347,8 @@ function showBattleResolution() {
     const d = document.createElement("div");
     d.className = "die-face";
     if (v !== res.initialRolls[i]) d.classList.add("die-face--mod");
+    if (v >= 5) d.classList.add("die-face--high");
+    else if (v <= 2) d.classList.add("die-face--low");
     d.textContent = String(v);
     d.title = `初期: ${res.initialRolls[i]}`;
     row.appendChild(d);

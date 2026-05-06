@@ -1,7 +1,11 @@
+/* .screen--active の align-items:center が付いたままだと、絶対配置子だけの
+   ビューポート幅が潰れてマップ／断面が真っ黒・進行不能になる。必ず全幅で積む */
 #screen-dungeon.screen--active {
   display: flex;
   flex-direction: column;
   padding: 0;
+  align-items: stretch;
+  justify-content: flex-start;
 }
 
 .dungeon-viewport {
@@ -9,6 +13,8 @@
   position: relative;
   overflow: hidden;
   min-height: 0;
+  width: 100%;
+  align-self: stretch;
 }
 
 .dungeon-layer {
@@ -141,6 +147,8 @@
 
 .hud {
   flex-shrink: 0;
+  width: 100%;
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: space-between;
