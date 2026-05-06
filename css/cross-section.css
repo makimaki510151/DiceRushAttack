@@ -281,8 +281,7 @@
 }
 
 /* 断面表示中は背面のマップを薄く（真っ黒にしない） */
-.dungeon-viewport--tunnel .dungeon-layer,
-.dungeon-viewport--tunnel #player-sprite {
+.dungeon-viewport--tunnel .dungeon-layer {
   opacity: 0.38;
   filter: brightness(0.75);
   transition: opacity 0.2s ease, filter 0.2s ease;

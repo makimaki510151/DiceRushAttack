@@ -1,45 +1,45 @@
 import * as THREE from "three";
 
 /**
- * BoxGeometry の面順 (+x,-x,+y,-y,+z,-z) に faces[0..5] を対応させ、
- * カメラが +Z から見るとき「前面 -Z 面」に出目が来るよう回転を組む。
- * Three.js Box: 右+左- 上+下- 前+後- → 前面は通常 +Z 面… 要確認
- * 実際は material index: right, left, top, bottom, front, back
- * front = +z in default box mapping... I'll use trial: rotate mesh so face index for desired value faces camera.
+ * Three.js BoxGeometry の材質順: +X, -X, +Y, -Y, +Z, -Z
+ * 各面の外向き法線（ローカル）をこの順で並べる。
  */
+const BOX_FACE_NORMALS = [
+  new THREE.Vector3(1, 0, 0),
+  new THREE.Vector3(-1, 0, 0),
+  new THREE.Vector3(0, 1, 0),
+  new THREE.Vector3(0, -1, 0),
+  new THREE.Vector3(0, 0, 1),
+  new THREE.Vector3(0, 0, -1),
+];
+
+/**
+ * 面 faceIndex の外向き法線がカメラ方向を向くようクォータニオンを求める
+ * @param {number} faceIndex 0..5
+ * @param {THREE.Vector3} meshWorldPos
+ * @param {THREE.Vector3} cameraPos
+ */
+function quaternionFaceTowardCamera(faceIndex, meshWorldPos, cameraPos) {
+  const n = BOX_FACE_NORMALS[Math.min(5, Math.max(0, faceIndex))];
+  const toCam = new THREE.Vector3()
+    .subVectors(cameraPos, meshWorldPos)
+    .normalize();
+  if (toCam.lengthSq() < 1e-6) {
+    return new THREE.Quaternion();
+  }
+  return new THREE.Quaternion().setFromUnitVectors(n, toCam);
+}
 
 /**
  * @param {import('./data/dice.js').DiceDef} def
- * @param {number} rolledValue 表示する面の値（faces のいずれか）
+ * @param {number} rolledValue
+ * @param {THREE.Vector3} meshWorldPos
+ * @param {THREE.Vector3} cameraPos
  */
-function quaternionForValueShowingOnFront(def, rolledValue) {
-  const idx = def.faces.indexOf(rolledValue);
-  const faceIndex = idx >= 0 ? idx : 0;
-  // 面インデックス → カメラ(+Z)方向を向けるための回転（経験則で調整）
-  const e = new THREE.Euler(0, 0, 0);
-  switch (faceIndex) {
-    case 0: // +X → front
-      e.set(0, Math.PI / 2, 0);
-      break;
-    case 1: // -X
-      e.set(0, -Math.PI / 2, 0);
-      break;
-    case 2: // +Y → top; bring to front
-      e.set(-Math.PI / 2, 0, 0);
-      break;
-    case 3: // -Y
-      e.set(Math.PI / 2, 0, 0);
-      break;
-    case 4: // +Z (front in three default material order is index 4)
-      e.set(0, 0, 0);
-      break;
-    case 5: // -Z (back)
-      e.set(0, Math.PI, 0);
-      break;
-    default:
-      break;
-  }
-  return new THREE.Quaternion().setFromEuler(e);
+function quaternionForRolledValue(def, rolledValue, meshWorldPos, cameraPos) {
+  let idx = def.faces.indexOf(rolledValue);
+  if (idx < 0) idx = 0;
+  return quaternionFaceTowardCamera(idx, meshWorldPos, cameraPos);
 }
 
 /**
@@ -48,23 +48,75 @@ function quaternionForValueShowingOnFront(def, rolledValue) {
  */
 function makeFaceTexture(value, colorHex) {
   const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
+  c.width = 256;
+  c.height = 256;
   const g = c.getContext("2d");
   if (!g) return new THREE.CanvasTexture(c);
   g.fillStyle = colorHex;
-  g.fillRect(0, 0, 128, 128);
-  g.strokeStyle = "rgba(0,0,0,0.35)";
-  g.lineWidth = 8;
-  g.strokeRect(8, 8, 112, 112);
-  g.fillStyle = "#1a1a1a";
-  g.font = "bold 72px sans-serif";
+  g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "rgba(0,0,0,0.45)";
+  g.lineWidth = 14;
+  g.strokeRect(12, 12, 232, 232);
+  g.lineJoin = "round";
+  g.font = "bold 150px system-ui,Segoe UI,sans-serif";
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillText(String(value), 64, 70);
+  const t = String(value);
+  g.strokeStyle = "rgba(255,255,255,0.55)";
+  g.lineWidth = 10;
+  g.strokeText(t, 128, 138);
+  g.fillStyle = "#101010";
+  g.fillText(t, 128, 138);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   return tex;
+}
+
+/**
+ * @param {number} value
+ */
+function makeResultLabelSprite(value) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return new THREE.Sprite();
+  ctx.fillStyle = "rgba(8, 10, 16, 0.88)";
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(8, 8, 304, 144, 20);
+  } else {
+    ctx.rect(8, 8, 304, 144);
+  }
+  ctx.fill();
+  ctx.strokeStyle = "rgba(232, 184, 74, 0.85)";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.font = "bold 96px system-ui,Segoe UI,sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const t = String(value);
+  ctx.strokeStyle = "rgba(0,0,0,0.65)";
+  ctx.lineWidth = 10;
+  ctx.strokeText(t, 160, 88);
+  ctx.fillStyle = "#fff8e8";
+  ctx.fillText(t, 160, 88);
+  ctx.font = "600 22px system-ui,Segoe UI,sans-serif";
+  ctx.fillStyle = "rgba(200, 210, 230, 0.9)";
+  ctx.fillText("出目", 160, 132);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({
+    map: tex,
+    transparent: true,
+    depthTest: false,
+  });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(1.35, 0.68, 1);
+  sprite.renderOrder = 999;
+  return sprite;
 }
 
 /**
@@ -72,11 +124,11 @@ function makeFaceTexture(value, colorHex) {
  */
 function buildDieMesh(def) {
   const mats = def.faces.map((v, i) => {
-    const tex = makeFaceTexture(v, i % 2 === 0 ? "#e8dfd2" : "#d8cfc2");
+    const tex = makeFaceTexture(v, i % 2 === 0 ? "#f0e8dc" : "#e2d8cc");
     return new THREE.MeshStandardMaterial({
       map: tex,
-      roughness: 0.45,
-      metalness: 0.05,
+      roughness: 0.42,
+      metalness: 0.06,
     });
   });
   const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -97,15 +149,18 @@ export class DiceStage3D {
     });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x0a0e14);
-    this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-    this.camera.position.set(0, 3.2, 8);
-    this.camera.lookAt(0, 0, 0);
+    this.camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
+    this.camera.position.set(0, 2.85, 7.2);
+    this.camera.lookAt(0, -0.15, 0);
 
-    const amb = new THREE.AmbientLight(0xffffff, 0.55);
+    const amb = new THREE.AmbientLight(0xffffff, 0.58);
     this.scene.add(amb);
-    const dir = new THREE.DirectionalLight(0xfff2dd, 1.1);
-    dir.position.set(4, 10, 6);
+    const dir = new THREE.DirectionalLight(0xfff2dd, 1.15);
+    dir.position.set(4, 10, 7);
     this.scene.add(dir);
+    const fill = new THREE.DirectionalLight(0xaaccff, 0.35);
+    fill.position.set(-6, 4, 4);
+    this.scene.add(fill);
 
     const plane = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 24),
@@ -118,7 +173,19 @@ export class DiceStage3D {
 
     /** @type {THREE.Mesh[]} */
     this.diceMeshes = [];
+    /** @type {THREE.Sprite[]} */
+    this._faceLabels = [];
     this._running = false;
+  }
+
+  clearFaceLabels() {
+    for (const s of this._faceLabels) {
+      this.scene.remove(s);
+      const m = s.material;
+      if (m.map) m.map.dispose();
+      m.dispose();
+    }
+    this._faceLabels = [];
   }
 
   resize() {
@@ -144,24 +211,32 @@ export class DiceStage3D {
    */
   roll(defs, initialRolls, onDone) {
     this.resize();
+    this.clearFaceLabels();
     for (const m of this.diceMeshes) this.scene.remove(m);
     this.diceMeshes = [];
 
     const n = defs.length;
-    const spacing = 1.35;
+    const spacing = 1.45;
     const startX = (-(n - 1) * spacing) / 2;
+    const landY = -0.35;
+    const camPos = this.camera.position.clone();
 
     for (let i = 0; i < n; i++) {
       const mesh = buildDieMesh(defs[i]);
       const x = startX + i * spacing;
-      mesh.position.set(x, 2.8 + i * 0.15, 0);
+      mesh.position.set(x, 2.85 + i * 0.12, 0);
       mesh.quaternion.random();
       this.scene.add(mesh);
       this.diceMeshes.push(mesh);
     }
 
+    const finalPositions = this.diceMeshes.map((mesh, i) => {
+      const x = startX + i * spacing;
+      return new THREE.Vector3(x, landY, mesh.position.z);
+    });
+
     const targets = initialRolls.map((v, i) =>
-      quaternionForValueShowingOnFront(defs[i], v)
+      quaternionForRolledValue(defs[i], v, finalPositions[i], camPos)
     );
 
     const start = performance.now();
@@ -174,12 +249,12 @@ export class DiceStage3D {
       const ease = 1 - (1 - t) ** 3;
       for (let i = 0; i < this.diceMeshes.length; i++) {
         const mesh = this.diceMeshes[i];
-        const landY = -0.35;
-        mesh.position.y = THREE.MathUtils.lerp(2.8 + i * 0.15, landY, ease);
-        mesh.position.x = THREE.MathUtils.lerp(startX + i * spacing, startX + i * spacing, 1);
-        const spin = (1 - ease) * 12;
+        const fp = finalPositions[i];
+        mesh.position.y = THREE.MathUtils.lerp(2.85 + i * 0.12, fp.y, ease);
+        mesh.position.x = fp.x;
+        mesh.position.z = fp.z;
         const qSpin = new THREE.Quaternion().setFromEuler(
-          new THREE.Euler(now * 0.002 + i, now * 0.003 + i * 0.5, now * 0.0017)
+          new THREE.Euler(now * 0.0022 + i, now * 0.0031 + i * 0.55, now * 0.0016)
         );
         const qEnd = targets[i];
         mesh.quaternion.copy(qSpin).slerp(qEnd, ease);
@@ -189,8 +264,13 @@ export class DiceStage3D {
         requestAnimationFrame(tick);
       } else {
         for (let i = 0; i < this.diceMeshes.length; i++) {
-          this.diceMeshes[i].quaternion.copy(targets[i]);
-          this.diceMeshes[i].position.y = -0.35;
+          const mesh = this.diceMeshes[i];
+          mesh.quaternion.copy(targets[i]);
+          mesh.position.copy(finalPositions[i]);
+          const spr = makeResultLabelSprite(initialRolls[i]);
+          spr.position.copy(mesh.position).add(new THREE.Vector3(0, 0.92, 0));
+          this.scene.add(spr);
+          this._faceLabels.push(spr);
         }
         this.renderer.render(this.scene, this.camera);
         this._running = false;
@@ -202,6 +282,7 @@ export class DiceStage3D {
 
   dispose() {
     this._running = false;
+    this.clearFaceLabels();
     this.renderer.dispose();
   }
 }

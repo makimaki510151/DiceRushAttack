@@ -30,10 +30,6 @@
           <div class="dungeon-cave dungeon-cave--far"></div>
           <div class="dungeon-cave dungeon-cave--mid"></div>
           <div class="dungeon-floor"></div>
-          <div id="dungeon-entities" class="dungeon-entities"></div>
-        </div>
-        <div id="player-sprite" class="sprite sprite--player" aria-hidden="true">
-          <span class="sprite-label">YOU</span>
         </div>
         <!-- 進行時：洞窟の断面（横から見た通路） -->
         <div
@@ -71,10 +67,13 @@
         </div>
       </div>
       <div id="dungeon-hud" class="hud">
-        <div class="hud-row">
-          <span id="hud-depth">奥行: 0</span>
-          <span id="hud-dice-count">ダイス: 0</span>
-          <span id="hud-skill-count">パッシブ: 0</span>
+        <div class="hud-main">
+          <p id="hud-cave-hint" class="hud-cave-hint hidden" role="status"></p>
+          <div class="hud-row">
+            <span id="hud-depth">奥行: 0</span>
+            <span id="hud-dice-count">ダイス: 0</span>
+            <span id="hud-skill-count">パッシブ: 0</span>
+          </div>
         </div>
         <button id="btn-advance" type="button" class="btn btn--small" disabled>進む</button>
       </div>

@@ -18,8 +18,10 @@ let busy = false;
 /** 遭遇直後〜「ダイスを振る」まで */
 let encounterActive = false;
 
-/** 敵手前で立ち止まる位置（px）。「進む」でこの分だけ寄り道してから戦闘へ */
-const APPROACH_PX = 170;
+/** 「進む」待ち：まだ奥へ踏み込んでいない見え方（敵を遠く右奥に置く） */
+const IDLE_BACK_PX = 430;
+/** 断面ウォーク終了〜遭遇：敵の手前まで寄せるが、まだダイス前 */
+const ENCOUNTER_STAGING_PX = 44;
 
 const $ = (id) => {
   const el = document.getElementById(id);
@@ -40,24 +42,6 @@ function updateHud() {
 }
 
 function buildDungeonEntities() {
-  const host = $("dungeon-entities");
-  host.innerHTML = "";
-  const baseX = 200;
-  DUNGEON_LAYOUT.forEach((node, i) => {
-    const wrap = document.createElement("div");
-    wrap.className = "dungeon-node";
-    wrap.style.left = `${baseX + i * NODE_SPACING}px`;
-    const label = document.createElement("span");
-    label.className = "dungeon-node-label";
-    const s = document.createElement("div");
-    s.className = "sprite sprite--enemy-marker";
-    const e = getEnemy(node.enemyId);
-    s.title = e.name;
-    wrap.appendChild(s);
-    label.textContent = e.name;
-    wrap.appendChild(label);
-    host.appendChild(wrap);
-  });
   const layer = $("dungeon-layer");
   layer.style.width = `${state.layoutPxWidth()}px`;
 }
@@ -78,7 +62,7 @@ function setCrossSectionVisible(visible, scrolling = false) {
   }
 }
 
-function syncDungeonScroll(beforeEncounter = APPROACH_PX) {
+function syncDungeonScroll(beforeEncounter = IDLE_BACK_PX) {
   const layer = $("dungeon-layer");
   layer.style.transition = "none";
   const focus = 200 + state.nodeIndex * NODE_SPACING - beforeEncounter;
@@ -90,6 +74,23 @@ function syncDungeonScroll(beforeEncounter = APPROACH_PX) {
   });
 }
 
+/** リサイズ時：待機中は手前、遭遇中は手前寄り */
+function syncScrollToMatchState() {
+  if (!$("screen-dungeon").classList.contains("screen--active")) return;
+  if (encounterActive) {
+    const i = state.nodeIndex;
+    const base = 200 + i * NODE_SPACING;
+    const vw = window.innerWidth;
+    const offset = Math.max(0, base - ENCOUNTER_STAGING_PX - vw * 0.32);
+    const layer = $("dungeon-layer");
+    layer.style.transition = "none";
+    layer.style.transform = `translateX(${-offset}px)`;
+    requestAnimationFrame(() => layer.style.removeProperty("transition"));
+  } else {
+    syncDungeonScroll(IDLE_BACK_PX);
+  }
+}
+
 /**
  * 洞窟の奥へスクロールしながら自キャラが進む演出のあと、戦闘へ
  * @param {() => void} onDone
@@ -97,22 +98,18 @@ function syncDungeonScroll(beforeEncounter = APPROACH_PX) {
 function animateWalkToEncounter(onDone) {
   setCrossSectionVisible(true, true);
   const layer = $("dungeon-layer");
-  const player = $("player-sprite");
   const vw = window.innerWidth;
   const i = state.nodeIndex;
-  const focusNear = 200 + i * NODE_SPACING;
-  const focusFar = focusNear - APPROACH_PX;
-  const offFar = Math.max(0, focusFar - vw * 0.32);
-  const offNear = Math.max(0, focusNear - vw * 0.32);
+  const base = 200 + i * NODE_SPACING;
+  const offIdle = Math.max(0, base - IDLE_BACK_PX - vw * 0.32);
+  const offStaging = Math.max(0, base - ENCOUNTER_STAGING_PX - vw * 0.32);
   layer.style.transition = "none";
-  layer.style.transform = `translateX(${-offFar}px)`;
-  player.classList.add("sprite--walk");
+  layer.style.transform = `translateX(${-offIdle}px)`;
   requestAnimationFrame(() => {
     layer.style.transition =
       "transform 0.78s cubic-bezier(0.25, 0.1, 0.25, 1)";
-    layer.style.transform = `translateX(${-offNear}px)`;
+    layer.style.transform = `translateX(${-offStaging}px)`;
     window.setTimeout(() => {
-      player.classList.remove("sprite--walk");
       layer.style.removeProperty("transition");
       setCrossSectionVisible(false);
       busy = false;
@@ -151,6 +148,34 @@ function enterDungeonView() {
   refreshAdvanceButton();
 }
 
+function updateHudHint() {
+  const hint = document.getElementById("hud-cave-hint");
+  const vp = document.getElementById("dungeon-viewport");
+  const node = state.currentNode();
+  const can =
+    !busy &&
+    !postVictoryPhase &&
+    !encounterActive &&
+    state.initialDicePicksLeft === 0 &&
+    !!node &&
+    !state.victory;
+  if (vp) {
+    vp.classList.toggle(
+      "dungeon-viewport--idle-at-mouth",
+      !!(can && node && node.type === "enemy")
+    );
+  }
+  if (!hint) return;
+  if (can && node && node.type === "enemy") {
+    const e = getEnemy(node.enemyId);
+    hint.textContent = `いまは洞窟の「手前」で止まっています（まだ奥へは進んでいません）。右奥に次の敵「${e.name}」の気配。「進む」で足を踏み入れます。`;
+    hint.classList.remove("hidden");
+  } else {
+    hint.textContent = "";
+    hint.classList.add("hidden");
+  }
+}
+
 function refreshAdvanceButton() {
   const btn = $("btn-advance");
   const node = state.currentNode();
@@ -162,6 +187,7 @@ function refreshAdvanceButton() {
     !!node &&
     !state.victory;
   btn.disabled = !can;
+  updateHudHint();
 }
 
 /**
@@ -446,9 +472,7 @@ function init() {
   $("btn-battle-continue").addEventListener("click", onBattleContinue);
   $("btn-retry").addEventListener("click", resetGame);
   window.addEventListener("resize", () => {
-    if ($("screen-dungeon").classList.contains("screen--active")) {
-      syncDungeonScroll(APPROACH_PX);
-    }
+    syncScrollToMatchState();
   });
   refreshAdvanceButton();
 }
