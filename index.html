@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dice Rush Attack — 1ターン決着ダンジョン</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/title.css" />
+  <link rel="stylesheet" href="css/dungeon.css" />
+  <link rel="stylesheet" href="css/battle.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- タイトル：背景にダンジョンプレビュー -->
+    <section id="screen-title" class="screen screen--active" aria-label="タイトル画面">
+      <div id="title-dungeon-bg" class="title-dungeon-bg" aria-hidden="true"></div>
+      <div class="title-overlay">
+        <h1 class="title-logo">Dice Rush Attack</h1>
+        <p class="title-tagline">1ターンで決着。一撃でもらったら終わり。</p>
+        <button id="btn-start" type="button" class="btn btn--primary">冒険を始める</button>
+      </div>
+    </section>
+
+    <!-- メイン：ダンジョン横スクロール -->
+    <section id="screen-dungeon" class="screen" aria-label="ダンジョン">
+      <div id="dungeon-viewport" class="dungeon-viewport">
+        <div id="dungeon-layer" class="dungeon-layer">
+          <div class="dungeon-cave dungeon-cave--far"></div>
+          <div class="dungeon-cave dungeon-cave--mid"></div>
+          <div class="dungeon-floor"></div>
+          <div id="dungeon-entities" class="dungeon-entities"></div>
+        </div>
+        <div id="player-sprite" class="sprite sprite--player" aria-hidden="true"></div>
+      </div>
+      <div id="dungeon-hud" class="hud">
+        <div class="hud-row">
+          <span id="hud-depth">奥行: 0</span>
+          <span id="hud-dice-count">ダイス: 0</span>
+          <span id="hud-skill-count">パッシブ: 0</span>
+        </div>
+        <button id="btn-advance" type="button" class="btn btn--small" disabled>進む</button>
+      </div>
+    </section>
+
+    <!-- 3Dダイス全画面 -->
+    <section id="screen-dice3d" class="screen screen--dice3d" aria-label="ダイス演出">
+      <canvas id="canvas-dice3d"></canvas>
+      <p id="dice3d-hint" class="dice3d-hint">ダイスが止まるまで…</p>
+    </section>
+
+    <!-- 2D：出目処理 -->
+    <section id="screen-battle-ui" class="screen" aria-label="戦闘結果">
+      <div class="battle-ui-inner">
+        <h2 id="battle-enemy-name" class="battle-heading"></h2>
+        <div id="battle-dice-row" class="dice-row"></div>
+        <div id="battle-log" class="battle-log"></div>
+        <div class="battle-totals">
+          <span>合計ダメージ: <strong id="battle-damage-total">0</strong></span>
+          <span>敵HP: <strong id="battle-enemy-hp">0</strong></span>
+        </div>
+        <button id="btn-battle-continue" type="button" class="btn btn--primary hidden">続行</button>
+      </div>
+    </section>
+
+    <!-- 3択：ダイス / パッシブ -->
+    <section id="screen-choice" class="screen" aria-label="選択">
+      <div class="choice-panel">
+        <h2 id="choice-title" class="choice-title"></h2>
+        <p id="choice-desc" class="choice-desc"></p>
+        <div id="choice-cards" class="choice-cards"></div>
+      </div>
+    </section>
+
+    <!-- 宝箱 -->
+    <section id="screen-chest" class="screen" aria-label="宝箱">
+      <div class="chest-panel">
+        <h2 class="chest-title">宝箱を発見！</h2>
+        <p id="chest-sub" class="chest-sub">中から1つ選んで手に入れよう（中身はランダム）</p>
+        <div id="chest-cards" class="choice-cards"></div>
+      </div>
+    </section>
+
+    <!-- リザルト（ゲームオーバー／クリア） -->
+    <section id="screen-result" class="screen" aria-label="リザルト">
+      <div class="result-panel">
+        <h2 id="result-title" class="result-title"></h2>
+        <p id="result-body" class="result-body"></p>
+        <button id="btn-retry" type="button" class="btn btn--primary">タイトルへ</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+/* グローバル・レイアウト */
+:root {
+  --bg-deep: #0a0c10;
+  --bg-panel: rgba(12, 16, 24, 0.92);
+  --accent: #e8b84a;
+  --accent-dim: #9a7a32;
+  --danger: #e85a5a;
+  --ok: #5ae8a8;
+  --text: #e8ecf2;
+  --muted: #8a93a3;
+  --border: rgba(232, 184, 74, 0.35);
+  font-family: "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow: hidden;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.screen {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.screen--active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen--dice3d {
+  background: radial-gradient(ellipse at center, #1a2233 0%, #050608 70%);
+}
+
+.screen--dice3d.screen--active {
+  display: block;
+}
+
+#canvas-dice3d {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dice3d-hint {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.btn {
+  cursor: pointer;
+  border: 2px solid var(--border);
+  background: linear-gradient(180deg, #2a3344, #1a2230);
+  color: var(--text);
+  padding: 0.65rem 1.4rem;
+  font-size: 1rem;
+  border-radius: 8px;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(232, 184, 74, 0.2);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: linear-gradient(180deg, #4a3a1a, #2a2210);
+  border-color: var(--accent);
+  color: #fff8e8;
+  font-weight: 600;
+}
+
+.btn--small {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+}

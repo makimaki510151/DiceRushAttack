@@ -1,0 +1,72 @@
+.title-dungeon-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 80% at 30% 100%, #2a2535 0%, transparent 55%),
+    repeating-linear-gradient(-8deg, #1c1824 0px, #1c1824 12px, #252030 12px, #252030 24px),
+    linear-gradient(180deg, #2a2435 0%, #0d0e12 45%, #08090c 100%);
+  overflow: hidden;
+}
+
+.title-dungeon-bg::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 80px,
+      rgba(40, 35, 50, 0.4) 80px,
+      rgba(40, 35, 50, 0.4) 82px
+    );
+  opacity: 0.5;
+  animation: title-parallax 18s linear infinite;
+}
+
+.title-dungeon-bg::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(20, 18, 28, 0.95));
+  border-top: 3px solid rgba(232, 184, 74, 0.15);
+}
+
+@keyframes title-parallax {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-160px);
+  }
+}
+
+.title-overlay {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  max-width: min(90vw, 420px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.title-logo {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(232, 184, 74, 0.35);
+}
+
+.title-tagline {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

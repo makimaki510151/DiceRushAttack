@@ -1,0 +1,142 @@
+#screen-dungeon.screen--active {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.dungeon-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.dungeon-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  will-change: transform;
+  transition: transform 0.05s linear;
+}
+
+.dungeon-cave {
+  position: absolute;
+  bottom: 28%;
+  left: 0;
+  width: 400%;
+  height: 55%;
+  pointer-events: none;
+}
+
+.dungeon-cave--far {
+  background: radial-gradient(ellipse 120% 80% at 30% 100%, #2a2535 0%, transparent 55%),
+    linear-gradient(180deg, transparent 0%, #151018 100%);
+  opacity: 0.7;
+  filter: blur(1px);
+}
+
+.dungeon-cave--mid {
+  background: repeating-linear-gradient(
+      -8deg,
+      #1c1824 0px,
+      #1c1824 12px,
+      #252030 12px,
+      #252030 24px
+    ),
+    linear-gradient(180deg, #2a2435 0%, #0f0d12 100%);
+  clip-path: polygon(0 15%, 100% 8%, 100% 100%, 0 100%);
+}
+
+.dungeon-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 400%;
+  height: 30%;
+  background: linear-gradient(180deg, #3a3545 0%, #18151c 45%, #0a090c 100%);
+  border-top: 4px solid rgba(232, 184, 74, 0.12);
+}
+
+.dungeon-entities {
+  position: absolute;
+  bottom: 22%;
+  left: 0;
+  height: 120px;
+  min-width: 100%;
+}
+
+.dungeon-node {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dungeon-node-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sprite {
+  position: absolute;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.sprite--player {
+  width: 48px;
+  height: 56px;
+  left: 18%;
+  bottom: 22%;
+  background: linear-gradient(180deg, #5a9ae8, #2a5a98);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  z-index: 3;
+}
+
+.sprite--enemy-marker {
+  width: 52px;
+  height: 60px;
+  background: linear-gradient(180deg, #e85a6a, #882030);
+  border: 2px solid rgba(0, 0, 0, 0.35);
+}
+
+.sprite--chest {
+  width: 44px;
+  height: 40px;
+  background: linear-gradient(180deg, #e8b84a, #8a6020);
+  border: 2px solid #4a3010;
+}
+
+.sprite--chest-open {
+  filter: brightness(1.15) saturate(0.85);
+}
+
+.hud {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+}
+
+.hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.hud-row span {
+  color: var(--text);
+}
