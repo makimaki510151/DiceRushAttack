@@ -27,10 +27,17 @@
     <section id="screen-dungeon" class="screen" aria-label="ダンジョン">
       <div id="dungeon-viewport" class="dungeon-viewport">
         <div id="dungeon-layer" class="dungeon-layer">
-          <div class="dungeon-cave dungeon-cave--far"></div>
-          <div class="dungeon-cave dungeon-cave--mid"></div>
+          <div class="dungeon-cave dungeon-cave--far" aria-hidden="true"></div>
+          <div class="dungeon-cave dungeon-cave--ceiling" aria-hidden="true"></div>
+          <div class="dungeon-cave dungeon-cave--stalactites" aria-hidden="true"></div>
+          <div class="dungeon-cave dungeon-cave--left-wall" aria-hidden="true"></div>
+          <div class="dungeon-cave dungeon-cave--right-wall" aria-hidden="true"></div>
+          <div class="dungeon-cave dungeon-cave--mid" aria-hidden="true"></div>
+          <div class="dungeon-cave dungeon-cave--tunnel-depth" aria-hidden="true"></div>
           <div class="dungeon-floor"></div>
         </div>
+        <!-- 3人称：奥へ進む冒険者の背中（画面下・ワールドと独立） -->
+        <div class="dungeon-hero-back" aria-hidden="true"></div>
         <!-- 進行時：洞窟の断面（横から見た通路） -->
         <div
           id="dungeon-cross-section"
